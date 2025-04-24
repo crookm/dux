@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <PackageId>Dux</PackageId>
+        <Title>Dux Flux Framework</Title>
+        <Description>A source generated Redux/Flux state management framework for .NET</Description>
+    </PropertyGroup>
+    
+    <PropertyGroup>
+        <IsRoslynComponent>true</IsRoslynComponent>
+        <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="All" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Dux.Abstractions\Dux.Abstractions.csproj" />
+    </ItemGroup>
+
+</Project>
