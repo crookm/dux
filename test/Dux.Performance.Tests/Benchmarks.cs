@@ -26,7 +26,7 @@ public class Benchmarks
     [Benchmark]
     public async Task DispatchSingleWithEffect()
     {
-        await _dispatcher.DispatchAsync(new ProcessItemAction("test item"));
+        await _dispatcher.DispatchAsync(new ProcessItemAction("test item"), waitForCompletion: true);
     }
 
     [Benchmark]
@@ -34,7 +34,7 @@ public class Benchmarks
     {
         for (var i = 0; i < 1000; i++)
         {
-            await _dispatcher.DispatchAsync(new ProcessItemAction($"test item {i}"));
+            await _dispatcher.DispatchAsync(new ProcessItemAction($"test item {i}"), waitForCompletion: true);
         }
     }
 }
