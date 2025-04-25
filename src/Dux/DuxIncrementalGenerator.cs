@@ -318,7 +318,7 @@ public class {safeTypeName}Store : IDuxStore<global::{stateInfo.Type.ToDisplaySt
     }}
 }}";
 
-        context.AddSource($"Dux.IncrementalSourceGenerator.StateStores/{safeTypeName}Store.g.cs", source);
+        context.AddSource($"Dux.DuxIncrementalGenerator.StateStores/{safeTypeName}Store.g.cs", source);
     }
 
     private static void GenerateDependencyInjection(
