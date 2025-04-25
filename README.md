@@ -73,7 +73,7 @@ public class TodoEffect : IDuxEffect
 
     // Methods are discovered by parameter types
     // CancellationToken is optional
-    public async Task HandleAddTodo(AddTodoAction action, CancellationToken cancellationToken)
+    public async ValueTask HandleAddTodo(AddTodoAction action, CancellationToken cancellationToken)
     {
         await _logger.LogInformationAsync($"Todo added: {action.Todo.Title}");
     }
@@ -102,7 +102,7 @@ public class TodoComponent
         _todoStore = todoStore;
     }
 
-    public async Task AddTodo(Todo todo)
+    public async ValueTask AddTodo(Todo todo)
     {
         await _dispatcher.DispatchAsync(new AddTodoAction(todo));
         // State is now updated in _todoStore.Value

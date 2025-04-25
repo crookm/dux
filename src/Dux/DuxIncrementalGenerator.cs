@@ -213,7 +213,7 @@ public class DuxDispatcher : IDuxDispatcher
         _serviceProvider = serviceProvider;
     }
 
-    public async Task DispatchAsync<TAction>(TAction action, CancellationToken cancellationToken = default)
+    public async ValueTask DispatchAsync<TAction>(TAction action, CancellationToken cancellationToken = default)
         where TAction : class, IDuxAction
     {
         using var scope = _serviceProvider.CreateScope();
@@ -242,7 +242,7 @@ public class DuxDispatcher : IDuxDispatcher
             var needsAsync = effects.Any();
 
             source.AppendLine($@"
-    private{(needsAsync ? " async" : "")} Task Dispatch{GetSafeTypeName(actionType)}Async(
+    private{(needsAsync ? " async" : "")} ValueTask Dispatch{GetSafeTypeName(actionType)}Async(
         IServiceScope scope,
         global::{actionType.ToDisplayString()} action,
         CancellationToken cancellationToken)
@@ -281,7 +281,7 @@ public class DuxDispatcher : IDuxDispatcher
             }
             else
             {
-                source.AppendLine("\n        return Task.CompletedTask;");
+                source.AppendLine("\n        return ValueTask.CompletedTask;");
             }
 
             source.AppendLine("    }");

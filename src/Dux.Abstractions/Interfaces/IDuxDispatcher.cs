@@ -11,6 +11,6 @@ public interface IDuxDispatcher
     /// <param name="action">The action to dispatch.</param>
     /// <param name="cancellationToken">Optional cancellation token.</param>
     /// <typeparam name="TAction">The type of action being dispatched.</typeparam>
-    Task DispatchAsync<TAction>(TAction action, CancellationToken cancellationToken = default) 
+    ValueTask DispatchAsync<TAction>(TAction action, CancellationToken cancellationToken = default) 
         where TAction : class, IDuxAction;
 } 
