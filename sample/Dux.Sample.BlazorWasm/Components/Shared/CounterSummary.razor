@@ -1,0 +1,7 @@
+@inherits DuxComponent
+@using Dux.Sample.BlazorWasm.Store.CounterUseCase
+@inject IDuxStore<CounterState> CounterState
+
+<div style="border: 1px dashed red; padding: 10px; margin-top: 10px;">
+    <b>Counter:</b> @CounterState.Value.Value
+</div>

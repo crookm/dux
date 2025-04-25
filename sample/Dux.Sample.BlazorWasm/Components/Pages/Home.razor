@@ -1,0 +1,27 @@
+﻿@page "/"
+@inherits CancellableDuxComponent
+
+@using Dux.Sample.BlazorWasm.Store.CounterUseCase
+
+@inject IDuxStore<CounterState> CounterState
+
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+
+<br><br>
+<button @onclick="HandleIncrementButtonClick">+ inc</button> /
+<button @onclick="HandleDecrementButtonClick">- dec</button>
+<CounterSummary/>
+
+
+@code
+{
+
+    private async Task HandleIncrementButtonClick() => await Dispatcher.DispatchAsync(new IncrementAction(), CancellationToken);
+    private async Task HandleDecrementButtonClick() => await Dispatcher.DispatchAsync(new DecrementAction(), CancellationToken);
+
+}
