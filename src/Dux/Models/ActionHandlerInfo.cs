@@ -21,6 +21,7 @@ internal sealed class ActionHandlerInfo
         HasCancellationToken = hasCancellationToken;
         IsEffect = isEffect;
         StateType = stateType;
+        IsStatic = method.IsStatic;
     }
 
     public INamedTypeSymbol ContainingType { get; }
@@ -29,4 +30,5 @@ internal sealed class ActionHandlerInfo
     public bool HasCancellationToken { get; }
     public bool IsEffect { get; }
     public INamedTypeSymbol? StateType { get; }
+    public bool IsStatic { get; }
 } 

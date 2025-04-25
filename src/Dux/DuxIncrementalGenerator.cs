@@ -351,7 +351,11 @@ internal partial class DuxDispatcher
 ");
 
                 foreach (var reducer in stateGroup)
-                    handlerSource.AppendLine($"        {safeStateTypeName.ToLowerInvariant()} = scope.ServiceProvider.GetRequiredService<global::{reducer.ContainingType.ToDisplayString()}>().{reducer.Method.Name}({safeStateTypeName.ToLowerInvariant()}, actionInfo.Action);");
+                {
+                    handlerSource.AppendLine(reducer.IsStatic
+                        ? $"        {safeStateTypeName.ToLowerInvariant()} = global::{reducer.ContainingType.ToDisplayString()}.{reducer.Method.Name}({safeStateTypeName.ToLowerInvariant()}, actionInfo.Action);"
+                        : $"        {safeStateTypeName.ToLowerInvariant()} = scope.ServiceProvider.GetRequiredService<global::{reducer.ContainingType.ToDisplayString()}>().{reducer.Method.Name}({safeStateTypeName.ToLowerInvariant()}, actionInfo.Action);");
+                }
 
                 handlerSource.AppendLine($"        {safeStateTypeName.ToLowerInvariant()}Store.UpdateState({safeStateTypeName.ToLowerInvariant()});\n");
             }
@@ -440,11 +444,12 @@ public static class DuxServiceCollectionExtensions
         var reducers = actionHandlers.Values
             .SelectMany(h => h)
             .Where(h => !h.IsEffect)
-            .Select(h => h.ContainingType)
-            .Distinct(SymbolEqualityComparer.Default)
+            .GroupBy(h => h.ContainingType, SymbolEqualityComparer.Default)
+            .Where(g => g.Any(h => !h.IsStatic)) // Only register types that have at least one non-static method
+            .Select(g => g.Key)
             .ToList();
 
-        if (reducers.Any()) source.AppendLine("\n        // Reducers");
+        if (reducers.Any()) source.AppendLine("\n        // Reducers (with non-static methods)");
         foreach (var reducer in reducers)
         {
             if (reducer is not null)
