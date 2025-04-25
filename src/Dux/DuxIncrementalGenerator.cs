@@ -204,6 +204,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Dux;
 
+#nullable enable
+#pragma warning disable CS0067 // The event 'DuxDispatcher.StateChanged' is never used (entirely possible that a user has defined no reducers, and so it never gets fired)
+
 internal partial class DuxDispatcher : IDuxDispatcher, IAsyncDisposable
 {
     private readonly Channel<IActionDispatchInfo> _actionChannel;
@@ -222,6 +225,8 @@ internal partial class DuxDispatcher : IDuxDispatcher, IAsyncDisposable
         _shutdownTokenSource = new CancellationTokenSource();
         _processingLoop = ProcessActionsAsync(_shutdownTokenSource.Token);
     }
+
+    public event EventHandler<DuxActionEventArgs>? StateChanged;
 
     public async ValueTask DispatchAsync<TAction>(TAction action, bool waitForCompletion = false, CancellationToken cancellationToken = default)
         where TAction : class, IDuxAction
@@ -319,7 +324,8 @@ internal partial class DuxDispatcher : IDuxDispatcher, IAsyncDisposable
             // Group handlers by state
             var reducersByState = handlers
                 .Where(h => !h.IsEffect)
-                .GroupBy(h => h.StateType, SymbolEqualityComparer.Default);
+                .GroupBy(h => h.StateType, SymbolEqualityComparer.Default)
+                .ToList();
 
             var effects = handlers.Where(h => h.IsEffect).ToList();
             var hasEffects = effects.Any();
@@ -333,11 +339,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Dux;
 
+#nullable enable
+
 internal partial class DuxDispatcher
 {{
     private partial{(hasEffects ? " async" : "")} ValueTask ProcessActionCoreAsync(ActionDispatchInfo<global::{actionType.ToDisplayString()}> actionInfo, CancellationToken cancellationToken)
     {{
         using var scope = _serviceProvider.CreateScope();
+        var eventArgs = new DuxActionEventArgs(actionInfo.Action, DateTimeOffset.UtcNow);
 ");
 
             // Handle reducers first, grouped by state
@@ -347,7 +356,7 @@ internal partial class DuxDispatcher
                 var safeStateTypeName = GetSafeTypeName(stateType);
                 
                 handlerSource.AppendLine($@"        var {safeStateTypeName.ToLowerInvariant()}Store = scope.ServiceProvider.GetRequiredService<IDuxStore<global::{stateType.ToDisplayString()}>>() as {safeStateTypeName}Store;
-        var {safeStateTypeName.ToLowerInvariant()} = {safeStateTypeName.ToLowerInvariant()}Store.Value;
+        var {safeStateTypeName.ToLowerInvariant()} = {safeStateTypeName.ToLowerInvariant()}Store!.Value;
 ");
 
                 foreach (var reducer in stateGroup)
@@ -357,13 +366,18 @@ internal partial class DuxDispatcher
                         : $"        {safeStateTypeName.ToLowerInvariant()} = scope.ServiceProvider.GetRequiredService<global::{reducer.ContainingType.ToDisplayString()}>().{reducer.Method.Name}({safeStateTypeName.ToLowerInvariant()}, actionInfo.Action);");
                 }
 
-                handlerSource.AppendLine($"        {safeStateTypeName.ToLowerInvariant()}Store.UpdateState({safeStateTypeName.ToLowerInvariant()});\n");
+                handlerSource.AppendLine($@"        {safeStateTypeName.ToLowerInvariant()}Store.UpdateState({safeStateTypeName.ToLowerInvariant()});
+        {safeStateTypeName.ToLowerInvariant()}Store.RaiseStateChanged(eventArgs);
+");
             }
+
+            // Raise system-wide event if any reducers were called
+            if (reducersByState.Any()) handlerSource.AppendLine("        StateChanged?.Invoke(this, eventArgs);");
 
             // Handle effects
             if (hasEffects)
             {
-                handlerSource.AppendLine("        // Effects");
+                handlerSource.AppendLine("\n        // Effects");
                 handlerSource.AppendLine("        await Task.WhenAll(");
 
                 for (var i = 0; i < effects.Count; i++)
@@ -392,6 +406,8 @@ using System;
 
 namespace Dux;
 
+#nullable enable
+
 public class {safeTypeName}Store : IDuxStore<global::{stateInfo.Type.ToDisplayString()}>
 {{
     private global::{stateInfo.Type.ToDisplayString()} _state;
@@ -403,9 +419,16 @@ public class {safeTypeName}Store : IDuxStore<global::{stateInfo.Type.ToDisplaySt
 
     public global::{stateInfo.Type.ToDisplayString()} Value => _state;
 
+    public event EventHandler<DuxActionEventArgs>? StateChanged;
+
     internal void UpdateState(global::{stateInfo.Type.ToDisplayString()} newState)
     {{
         _state = newState;
+    }}
+
+    internal void RaiseStateChanged(DuxActionEventArgs args)
+    {{
+        StateChanged?.Invoke(this, args);
     }}
 }}";
 
