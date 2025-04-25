@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 // Setup DI
 var services = new ServiceCollection()
     .AddLogging(logging => logging.AddConsole())
-    .AddDuxServices()
+    .AddDux()
     .BuildServiceProvider();
 
 // Get required services

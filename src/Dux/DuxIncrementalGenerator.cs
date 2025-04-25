@@ -421,7 +421,7 @@ namespace Dux;
 
 public static class DuxServiceCollectionExtensions
 {
-    public static IServiceCollection AddDuxServices(this IServiceCollection services)
+    public static IServiceCollection AddDux(this IServiceCollection services)
     {
         // Register dispatcher
         services.AddScoped<IDuxDispatcher, DuxDispatcher>();

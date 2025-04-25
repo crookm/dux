@@ -16,7 +16,7 @@ public class Benchmarks
     public void Setup()
     {
         _serviceProvider = new ServiceCollection()
-            .AddDuxServices()
+            .AddDux()
             .BuildServiceProvider();
 
         _dispatcher = _serviceProvider.GetRequiredService<IDuxDispatcher>();
