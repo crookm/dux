@@ -272,9 +272,11 @@ public class DuxDispatcher : IDuxDispatcher
                 if (effects.Any()) source.AppendLine("\n        // Effects");
                 source.AppendLine("        await Task.WhenAll(");
 
-                foreach (var effect in effects)
+                for (var i = 0; i < effects.Count; i++)
                 {
-                    source.AppendLine($"            scope.ServiceProvider.GetRequiredService<global::{effect.ContainingType.ToDisplayString()}>().{effect.Method.Name}(action{(effect.HasCancellationToken ? ", cancellationToken" : "")}),");
+                    var effect = effects[i];
+                    var isLast = i == effects.Count - 1;
+                    source.AppendLine($"            scope.ServiceProvider.GetRequiredService<global::{effect.ContainingType.ToDisplayString()}>().{effect.Method.Name}(action{(effect.HasCancellationToken ? ", cancellationToken" : "")}).AsTask(){(isLast ? "" : ",")}");
                 }
 
                 source.AppendLine("        );");
