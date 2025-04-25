@@ -28,4 +28,13 @@ public class Benchmarks
     {
         await _dispatcher.DispatchAsync(new ProcessItemAction("test item"));
     }
+
+    [Benchmark]
+    public async Task DispatchManyWithEffects()
+    {
+        for (var i = 0; i < 1000; i++)
+        {
+            await _dispatcher.DispatchAsync(new ProcessItemAction($"test item {i}"));
+        }
+    }
 }
