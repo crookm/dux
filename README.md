@@ -1,5 +1,7 @@
 # Dux
 
+<img align="right" src="icon.svg" height="105px" />
+
 [![NuGet version of Dux](https://img.shields.io/nuget/v/Dux)](https://www.nuget.org/packages/Dux/)
 [![NuGet version of Dux.Abstractions](https://img.shields.io/nuget/v/Dux.Abstractions)](https://www.nuget.org/packages/Dux.Abstractions/)
 [![NuGet version of Dux.Blazor](https://img.shields.io/nuget/v/Dux.Blazor)](https://www.nuget.org/packages/Dux.Blazor/)   
