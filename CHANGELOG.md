@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.0.2] - 2025-04-26
+### :bug: Bug fixes
+- [`8ad9f49`](https://enduringtech.dev/matt/dux/commit/8ad9f49c3467eb7525418555d26aac09f598b43c) - source generator not being included in package output *(commit by [@matt](https://enduringtech.dev/matt))*
+
+
 ## [v0.0.1] - 2025-04-26
 ### :sparkles: New features
 - [`d69664e`](https://enduringtech.dev/matt/dux/commit/d69664e64da3524897d9d66806da01ded0dd306d) - add simpler extension method for dispatcher signature *(commit by [@matt](https://enduringtech.dev/matt))*
@@ -29,3 +34,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 [v0.0.1]: https://enduringtech.dev/matt/dux/compare/v0.0.0...v0.0.1
+[v0.0.2]: https://enduringtech.dev/matt/dux/compare/v0.0.1...v0.0.2
