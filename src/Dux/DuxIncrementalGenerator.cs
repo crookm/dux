@@ -450,8 +450,7 @@ public static class DuxServiceCollectionExtensions
 {
     public static IServiceCollection AddDux(this IServiceCollection services)
     {
-        // Register dispatcher
-        services.AddScoped<IDuxDispatcher, DuxDispatcher>();
+        services.AddSingleton<IDuxDispatcher, DuxDispatcher>();
 
 ");
 
