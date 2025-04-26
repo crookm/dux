@@ -17,6 +17,7 @@
     <PropertyGroup>
         <!-- Package defaults -->
         <Version>0.0.0-local</Version>
+        <PackageIcon>icon.png</PackageIcon>
         <Copyright>© Matthew Crook. All rights reserved.</Copyright>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageTags>redux;flux;dotnet;blazor</PackageTags>
@@ -26,6 +27,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)icon.png" Visible="false" Pack="true" PackagePath="\"/>
         <None Include="$(MSBuildThisFileDirectory)README.md" Visible="false" Pack="true" PackagePath="\"/>
     </ItemGroup>
 
