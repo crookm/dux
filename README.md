@@ -6,7 +6,7 @@
 
 [![Status of CI workflow](https://enduringtech.dev/matt/dux/badges/workflows/ci.yml/badge.svg?label=CI)](https://enduringtech.dev/matt/dux/actions?workflow=ci.yml)
 [![Status of release workflow](https://enduringtech.dev/matt/dux/badges/workflows/release.yml/badge.svg?label=Release)](https://enduringtech.dev/matt/dux/actions?workflow=release.yml)
-[![Latest release version](https://enduringtech.dev/matt/dux/badges/release.svg)](https://enduringtech.dev/matt/dux/releases/latest)
+[![Latest release version](https://enduringtech.dev/matt/dux/badges/release.svg?label=Latest)](https://enduringtech.dev/matt/dux/releases/latest)
 
 A source-generated Redux/Flux state management library for .NET.
 
