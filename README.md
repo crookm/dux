@@ -2,9 +2,9 @@
 
 <img align="right" src="icon.svg" height="105px" />
 
-[![NuGet version of Dux](https://img.shields.io/nuget/v/Dux)](https://www.nuget.org/packages/Dux/)
-[![NuGet version of Dux.Abstractions](https://img.shields.io/nuget/v/Dux.Abstractions)](https://www.nuget.org/packages/Dux.Abstractions/)
-[![NuGet version of Dux.Blazor](https://img.shields.io/nuget/v/Dux.Blazor)](https://www.nuget.org/packages/Dux.Blazor/)   
+[![NuGet version of Dux](https://img.shields.io/nuget/v/Dux?label=Dux)](https://www.nuget.org/packages/Dux/)
+[![NuGet version of Dux.Abstractions](https://img.shields.io/nuget/v/Dux.Abstractions?label=Dux.Abstractions)](https://www.nuget.org/packages/Dux.Abstractions/)
+[![NuGet version of Dux.Blazor](https://img.shields.io/nuget/v/Dux.Blazor?label=Dux.Blazor)](https://www.nuget.org/packages/Dux.Blazor/)   
 
 [![Status of CI workflow](https://enduringtech.dev/matt/dux/badges/workflows/ci.yml/badge.svg?label=CI)](https://enduringtech.dev/matt/dux/actions?workflow=ci.yml)
 [![Status of release workflow](https://enduringtech.dev/matt/dux/badges/workflows/release.yml/badge.svg?label=Release)](https://enduringtech.dev/matt/dux/actions?workflow=release.yml)
