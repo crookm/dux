@@ -5,8 +5,9 @@
         <Title>Dux Flux Framework</Title>
         <Description>A source generated Redux/Flux state management framework for .NET</Description>
     </PropertyGroup>
-    
+
     <PropertyGroup>
+        <NoPackageAnalysis>true</NoPackageAnalysis>
         <IsRoslynComponent>true</IsRoslynComponent>
         <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
         <IncludeBuildOutput>false</IncludeBuildOutput>
