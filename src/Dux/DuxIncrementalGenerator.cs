@@ -84,11 +84,6 @@ public class DuxIncrementalGenerator : IIncrementalGenerator
         ImmutableArray<INamedTypeSymbol> effects,
         SourceProductionContext context)
     {
-        if (states.IsDefaultOrEmpty)
-        {
-            return;
-        }
-
         // Collect all state info
         var stateInfos = new List<StateInfo>();
         var actionHandlers = new Dictionary<INamedTypeSymbol, List<ActionHandlerInfo>>(SymbolEqualityComparer.Default);

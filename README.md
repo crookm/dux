@@ -42,7 +42,6 @@ This library is new and so does not have the full suite of features and function
 
 Some limitations include:
 
-* At least one state object must be defined before the dependency injection extension method is generated.
 * All store definitions must be defined within the 'root' project of your application, definitions within other projects referenced by the root will not be detected by the generator.
 * Redux dev tool integrations are not presently supported.
 * Middleware is not presently supported.
@@ -156,8 +155,6 @@ public class TodoEffect : IDuxEffect
 ```csharp
 services.AddDux(); // Registers everything automatically
 ```
-
-Note that at least one `IDuxState` must be defined within the project before the extension method is generated.
 
 ### 6. Use in your application
 
