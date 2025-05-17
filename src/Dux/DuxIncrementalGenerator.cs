@@ -384,7 +384,11 @@ internal partial class DuxDispatcher
                 {
                     var effect = effects[i];
                     var isLast = i == effects.Count - 1;
-                    handlerSource.AppendLine($"            scope.ServiceProvider.GetRequiredService<global::{effect.ContainingType.ToDisplayString()}>().{effect.Method.Name}(actionInfo.Action{(effect.HasCancellationToken ? ", cancellationToken" : "")}).AsTask(){(isLast ? "" : ",")}");
+                    
+                    // Only append .AsTask() if the return type is ValueTask
+                    var isValueTask = effect.Method.ReturnType.ToString().Contains("ValueTask");
+                    
+                    handlerSource.AppendLine($"            scope.ServiceProvider.GetRequiredService<global::{effect.ContainingType.ToDisplayString()}>().{effect.Method.Name}(actionInfo.Action{(effect.HasCancellationToken ? ", cancellationToken" : "")}){(isValueTask ? ".AsTask()" : "")}{(isLast ? "" : ",")}");
                 }
 
                 handlerSource.AppendLine("        );");
