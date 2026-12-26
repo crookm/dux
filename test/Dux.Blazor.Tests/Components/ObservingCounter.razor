@@ -1,0 +1,15 @@
+@inherits DuxComponent
+@inject IServiceProvider Services
+
+<p>@_store.Value.Value</p>
+
+@code {
+    private IDuxStore<CounterState> _store = null!;
+
+    protected override void OnInitialized()
+    {
+        _store = Services.GetRequiredService<IDuxStore<CounterState>>();
+        Observe(_store);
+        Observe(_store);
+    }
+}

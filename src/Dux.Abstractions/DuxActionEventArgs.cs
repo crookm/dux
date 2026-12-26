@@ -1,16 +1,8 @@
 namespace Dux;
 
 /// <summary>
-/// Event arguments for state change notifications.
+/// Describes the action that caused a state change.
 /// </summary>
-public sealed record DuxActionEventArgs
-{
-    public IDuxAction Action { get; }
-    public DateTimeOffset Timestamp { get; }
-
-    public DuxActionEventArgs(IDuxAction action, DateTimeOffset timestamp)
-    {
-        Action = action;
-        Timestamp = timestamp;
-    }
-}
+/// <param name="Action">The action that was dispatched.</param>
+/// <param name="Timestamp">The time at which the state changed.</param>
+public sealed record DuxActionEventArgs(IDuxAction Action, DateTimeOffset Timestamp);

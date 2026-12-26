@@ -1,25 +1,21 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
-    </PropertyGroup>
-
-    <PropertyGroup>
-        <PackageId>Dux.Blazor</PackageId>
-        <Title>Dux Flux Framework Blazor Extensions</Title>
-        <Description>Blazor tooling for the Dux framework library</Description>
+        <Title>Dux for Blazor</Title>
+        <Description>Blazor components that render when their Dux state changes.</Description>
+        <IsAotCompatible>true</IsAotCompatible>
     </PropertyGroup>
 
     <ItemGroup>
-        <SupportedPlatform Include="browser"/>
+        <SupportedPlatform Include="browser" />
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="[8.0.0,)" />
+        <PackageReference Include="Microsoft.AspNetCore.Components" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Dux.Abstractions\Dux.Abstractions.csproj" />
+        <ProjectReference Include="..\Dux\Dux.csproj" PrivateAssets="none" />
     </ItemGroup>
 
 </Project>

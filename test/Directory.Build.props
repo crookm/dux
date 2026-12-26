@@ -1,0 +1,23 @@
+<Project>
+    <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+    <PropertyGroup>
+        <!-- The oldest supported and the current framework. -->
+        <TargetFramework />
+        <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+        <IsTestProject>$(MSBuildProjectName.EndsWith('.Tests'))</IsTestProject>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+        <OutputType>Exe</OutputType>
+        <!-- xUnit1051 wants a test token passed to every call, but tokens are part of the behavior under test. -->
+        <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+        <!-- Provides dependency injection and logging in the version of the target framework. -->
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <PackageReference Include="xunit.v3" />
+        <Using Include="Xunit" />
+    </ItemGroup>
+</Project>

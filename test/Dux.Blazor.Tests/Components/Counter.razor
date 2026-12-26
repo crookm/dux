@@ -1,0 +1,19 @@
+@inherits CancellableDuxComponent
+@inject IDuxStore<CounterState> Store
+
+<button @onclick="IncrementTwice">@Store.Value.Value</button>
+
+@code {
+    public CancellationToken Token => CancellationToken;
+
+    // Deliberately does not call the base method.
+    protected override void OnInitialized()
+    {
+    }
+
+    private void IncrementTwice()
+    {
+        Dispatcher.Dispatch(new Increment());
+        Dispatcher.Dispatch(new Increment());
+    }
+}

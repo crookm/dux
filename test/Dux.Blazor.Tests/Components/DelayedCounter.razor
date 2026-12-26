@@ -1,0 +1,8 @@
+@inherits DuxComponent
+@inject IDuxStore<CounterState> Store
+
+<p>@Store.Value.Value</p>
+
+@code {
+    protected override TimeSpan RenderDelay => TimeSpan.FromMilliseconds(200);
+}

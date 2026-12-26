@@ -1,229 +1,116 @@
 # Dux
 
-<img align="right" src="icon.svg" height="105px" />
+Redux/Flux-style state management for .NET and Blazor, wired up by a source generator.
 
-[![NuGet version of Dux](https://img.shields.io/nuget/v/Dux?label=Dux)](https://www.nuget.org/packages/Dux/)
-[![NuGet version of Dux.Abstractions](https://img.shields.io/nuget/v/Dux.Abstractions?label=Dux.Abstractions)](https://www.nuget.org/packages/Dux.Abstractions/)
-[![NuGet version of Dux.Blazor](https://img.shields.io/nuget/v/Dux.Blazor?label=Dux.Blazor)](https://www.nuget.org/packages/Dux.Blazor/)   
-
-[![Status of CI workflow](https://enduringtech.dev/matt/dux/badges/workflows/ci.yml/badge.svg?label=CI)](https://enduringtech.dev/matt/dux/actions?workflow=ci.yml)
-[![Status of release workflow](https://enduringtech.dev/matt/dux/badges/workflows/release.yml/badge.svg?label=Release)](https://enduringtech.dev/matt/dux/actions?workflow=release.yml)
-[![Latest release version](https://enduringtech.dev/matt/dux/badges/release.svg?label=Latest)](https://enduringtech.dev/matt/dux/releases/latest)
-
-A source-generated Redux/Flux state management library for .NET.
-
-## Features
-
-- Fully source-generated implementation
-- Visibility of usage and calls into state store methods
-- Step-through debugging of dispatched actions
-- Minimal boilerplate
-
-## Installation
-
-The Dux library makes use of several packages.
-
-Add the main packages to your project:
+## Install
 
 ```bash
-dotnet add package Dux
-dotnet add package Dux.Abstractions
+dotnet add package Dux.Blazor   # Blazor
+dotnet add package Dux          # anything else
 ```
 
-If you are making use of Blazor, your project should also reference the Blazor package for tooling to make integration easier with components:
+Requires .NET 8 or later. Projects that only define states and actions can reference `Dux.Abstractions` instead.
 
-```bash
-dotnet add package Dux.Blazor
+## Setup
+
+```csharp
+builder.Services.AddDux();
 ```
 
-## Limitations
+This registers everything in the project, and in referenced projects that themselves reference `Dux` or `Dux.Blazor`.
 
-This library is new and so does not have the full suite of features and functionality that similar libraries have. Please be patient and understanding.
+State is scoped by default: one per circuit in Blazor Server, one per app in WebAssembly. To share one across the process, use this instead:
 
-Some limitations include:
-
-* All store definitions must be defined within the 'root' project of your application, definitions within other projects referenced by the root will not be detected by the generator.
-* Redux dev tool integrations are not presently supported.
-* Middleware is not presently supported.
+```csharp
+builder.Services.AddDux(options => options.Lifetime = ServiceLifetime.Singleton);
+```
 
 ## Usage
 
-To maintain strong typing, the source generator operates against a set of interfaces as opposed to tagging with attributes, which is different to similar libraries.
-
-Store definitions make use of these interfaces:
-* `IDuxState`
-* `IDuxAction`
-* `IDuxReducer`
-
-Interfaces used to consume the store via dependency injection include:
-* `IDuxStore<TYourState>`
-* `IDuxDispatcher`
-
-### 1. Define your state
-
-State stores are defined by creating a class or record type with the `IDuxState` marker interface.
-
-For the best experience, state should be immutable. Only reducers acting on actions are allowed to mutate state, making use of `record` types and immutable variants of collections
-(like arrays and immutable/readonly lists) help to enforce this.
-
-Note that state needs to have a parameterless constructor, which means it should also not make use of `required` properties. Elements within the main state object, of course, do
-not have this requirement and may be implemented as desired.
+Define a state, actions, reducers and, optionally, effects:
 
 ```csharp
+using System.Collections.Immutable;
+using Dux;
+
 public record TodoState : IDuxState
 {
-    public ImmutableList<Todo> Todos { get; init; } = ImmutableList<Todo>.Empty;
+    public ImmutableList<string> Todos { get; init; } = [];
 }
 
-public record Todo 
+public record AddTodo(string Text) : IDuxAction;
+
+public class TodoReducers : IDuxReducer
 {
-    public required Guid Id { get; init; }
-    public requried string Value { get; init; }
+    public static TodoState Add(TodoState state, AddTodo action)
+        => state with { Todos = state.Todos.Add(action.Text) };
 }
-```
 
-### 2. Define actions
-
-You may define your actions any way you like, but they need to make use of the `IDuxAction` marker interface.
-
-```csharp
-public record AddTodoAction(Todo Todo) : IDuxAction;
-public record RemoveTodoAction(Guid TodoId) : IDuxAction;
-```
-
-### 3. Create reducers
-
-Reducers are defined by implementing the `IDuxReducer` interface, with any number of static or non-static methods. The individual reducers are detected based on the parameters in
-each method: the first is the state to mutate (which will be passed in the call), the second is the action. The method must return the mutated state, which becomes the current state.
-
-Any reducer may handle any dispatched action on behalf of any state.
-
-```csharp
-public class TodoReducer : IDuxReducer
+public class TodoEffects(ILogger<TodoEffects> logger) : IDuxEffect
 {
-    // Methods are discovered by parameter types
-    public TodoState HandleAddTodo(TodoState state, AddTodoAction action)
+    public async Task OnAdd(AddTodo action, CancellationToken cancellationToken)
     {
-        return state with { Todos = state.Todos.Add(action.Todo) };
-    }
-
-    public static TodoState HandleRemoveTodo(TodoState state, RemoveTodoAction action)
-    {
-        return state with { 
-            Todos = state.Todos.Remove(
-                state.Todos.First(t => t.Id == action.TodoId)
-            )
-        };
+        await Task.Delay(100, cancellationToken);
+        logger.LogInformation("Added {Text}", action.Text);
     }
 }
 ```
 
-### 4. Create effects (optional)
+Use it in a component:
 
-Effects may optionally be defined to perform async operations. Effects fire _after_ reducers have completed.
+```razor
+@using Dux
+@using Dux.Blazor
+@inherits DuxComponent
+@inject IDuxStore<TodoState> TodoState
 
-Much like reducers, the individual effects within an `IDuxEffect` are detected based on the parameters of each method: the first is the action, and the second is an optional
-cancellation token. If you don't need or want a cancellation token, don't include it in the parameters. Effects may not be static.
-
-The cancellation token comes from the point of dispatch - so if you dispatch an action in a Blazor page, and you navigate away, it will be canceled. Pass `CancellationToken.None`
-explicitly when dispatching if you want the effect to continue executing in this case.
-
-To dispatch other events as a result of an effect, use dependency injection to get a reference to the `IDuxDispatcher`. To get the current state, the same applies - use dependency
-injection to get a reference to the relevant `IDuxStore<TState>`.
-
-Any effect may handle any action.
-
-```csharp
-public class TodoEffect : IDuxEffect
+@foreach (var todo in TodoState.Value.Todos)
 {
-    private readonly IMyTelemetryApi _telemetry;
-    
-    public TodoEffect(IMyTelemetryApi telemetry)
-    {
-        _telemetry = telemetry;
-    }
-
-    public async ValueTask HandleAddTodo(AddTodoAction action, CancellationToken cancellationToken)
-    {
-        await _telemetry.TrackAsync($"Todo added: {action.Todo.Id}", cancellationToken);
-    }
+    <p>@todo</p>
 }
+
+<button @onclick="@(() => Dispatcher.Dispatch(new AddTodo("Milk")))">Add</button>
 ```
 
-### 5. Register services
+Outside components, inject `IDuxStore<TState>` and `IDuxDispatcher`.
 
-```csharp
-services.AddDux(); // Registers everything automatically
-```
+## Reference
 
-### 6. Use in your application
+**States** are immutable classes or records with a parameterless constructor and no `required` members.
 
-Resolve services like the dispatcher (`IDuxDispatcher`) and any state (`IDuxStore<TYourState>`) as you might expect, with dependency injection.
+**Reducers** are methods that take a state and an action, and return the new state.
 
-The `Value` of any `IDuxStore<T>` will contain the most up-to-date state object each time it is read.
+- Methods are matched by parameter types; names don't matter. They must be public or internal, and may be static.
+- Return the same instance to signal that nothing changed.
+- If a reducer throws, no state is updated for that action.
+- A reducer for a base type or interface also handles derived actions.
 
-To trigger your application to read the state again when it changes, you may hook into the `StateChanged` event on any injected `IDuxStore<T>`, or the `StateChanged` event on the
-`IDuxDispatcher` for all events across all stores.
+**Effects** are methods that take an action and, optionally, a `CancellationToken`, and return `Task`, `ValueTask` or `void`.
 
-Additionally, there is an option to await all processing on a dispatched action by using the `DispatchAsync` overload:
-`DispatchAsync(action, waitForCompletion: true, cancellationToken)`. If `waitForCompletion` is false (including when using the other overloads without it), then the action is
-processed in the background, the method returning as soon as it is in the processing queue.
+- They run after the reducers, concurrently with each other.
+- Constructor injection works, including `IDuxDispatcher` and `IDuxStore<TState>`.
+- An effect for `IDuxAction` sees every action.
 
-```csharp
-public class TodoComponent
-{
-    private readonly IDuxDispatcher _dispatcher;
-    private readonly IDuxStore<TodoState> _todoStore;
+**Dispatching**
 
-    public TodoComponent(
-        IDuxDispatcher dispatcher,
-        IDuxStore<TodoState> todoStore)
-    {
-        _dispatcher = dispatcher;
-        _todoStore = todoStore;
-    }
+- `Dispatch` returns without waiting for effects. Exceptions are logged; register an `IDuxExceptionHandler` to change that.
+- `DispatchAsync` waits for effects and throws their exceptions.
+- Both accept a token that cancels the action's effects.
+- Actions dispatched while another is being reduced are queued.
 
-    public async ValueTask AddTodo(Todo todo, CancellationToken cancellationToken)
-    {
-        // Enqueue into the background
-        await _dispatcher.DispatchAsync(new AddTodoAction(todo), cancellationToken);
-        
-        // Or: wait for all reducers and effects to complete before returning
-        await _dispatcher.DispatchAsync(new AddTodoAction(todo), waitForCompletion: true, cancellationToken);
-    }
-}
-```
+**Components**
 
-### 6.1 Use in your Blazor application
+- `DuxComponent` renders when a store injected into one of its properties changes. Pass any other store to `Observe(store)`.
+- Override `RenderDelay` to render less often.
+- `CancellableDuxComponent` adds a `CancellationToken` that is canceled when the component is disposed.
 
-When using the library in Blazor, the `Dux.Blazor` package provides some base components to manage integration.
+**Diagnostics**
 
-These base components are:
-* **DuxComponent** - provides automatic render updates based on state updates
-* **CancellableDuxComponent** - extends `DuxComponent` with a cancellation token for use when dispatching, in case you don't already have an implementation for cancellable components
+| ID       | Severity | Meaning                                                      |
+|----------|----------|--------------------------------------------------------------|
+| `DUX001` | Error    | The initial value of a state cannot be created               |
+| `DUX002` | Warning  | A type is ignored: generic, not a class, or not accessible   |
+| `DUX003` | Warning  | A method looks like a reducer but is ignored                 |
+| `DUX004` | Warning  | A method looks like an effect but is ignored                 |
 
-The component bases also include a dispatcher property, since they also use it internally anyway.
-
-Note that when using these components, if you override `OnInitialized`, be sure to call `base.OnInitialized()` so that these components may perform their own initialization.
-
-```charp
-@page "/"
-@inherits CancellableDuxComponent // <- The base component
-
-@inject IDuxStore<TodoState> TodoStore
-
-<p>You have @TodoStore.Value.Todos.Count todos on your list</p>
-<button @onclick="HandleAddTodo">Add random</button>
-
-@code
-{
-    private async Task HandleAddTodo()
-    {
-        var newTodo = new Todo { Id = Guid.NewGuid(), Value = "Something" };
-        await Dispatcher // <- From the inherited `DuxComponent`
-            .DispatchAsync(
-                new AddTodoAction(newTodo),
-                CancellationToken); // <- From the inherited `CancellableDuxComponent`
-    }
-}
-```
+Middleware and Redux DevTools are not supported.

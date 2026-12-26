@@ -1,0 +1,30 @@
+<Solution>
+  <Folder Name="/solution items/">
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/benchmark/">
+    <Project Path="benchmark/Dux.Benchmarks/Dux.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/sample/">
+    <Project Path="sample/Dux.Sample.BlazorWasm/Dux.Sample.BlazorWasm.csproj" />
+    <Project Path="sample/Dux.Sample/Dux.Sample.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <File Path="src/Directory.Build.props" />
+    <Project Path="src/Dux.Abstractions/Dux.Abstractions.csproj" />
+    <Project Path="src/Dux.Blazor/Dux.Blazor.csproj" />
+    <Project Path="src/Dux.Generator/Dux.Generator.csproj" />
+    <Project Path="src/Dux/Dux.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <File Path="test/Directory.Build.props" />
+    <Project Path="test/Dux.Blazor.Tests/Dux.Blazor.Tests.csproj" />
+    <Project Path="test/Dux.Generator.Tests/Dux.Generator.Tests.csproj" />
+    <Project Path="test/Dux.Tests/Dux.Tests.csproj" />
+  </Folder>
+</Solution>
